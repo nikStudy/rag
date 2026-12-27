@@ -2,6 +2,8 @@
 
 These notebooks are independently authored lessons that pair explanations with executable Python examples. They use synthetic data and the Python standard library so the core exercises run without model-provider credentials or a vector database.
 
+Each lesson is a complete project, not a collection of unrelated snippets. The sequence carries the operations-assistant example forward: ingest its source, preserve structure and provenance, choose chunking and embeddings, retrieve with a portable vector/hybrid boundary, ground a Groq-ready answer, evaluate it, add bounded agent and vision stages, and finish with production controls and a capstone.
+
 Open the notebooks in sequence for a full learning path. Run the cells from top to bottom; each notebook is otherwise self-contained. `12_capstone.ipynb` expects the companion `rag-datasets` repository to be cloned beside this one.
 
 Each lesson contains multiple explanation, implementation, and exercise cells. To rebuild the notebooks from their checked-in authoring source, run `python3 tools/build_notebooks.py` from the repository root.

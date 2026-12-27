@@ -33,6 +33,18 @@ class NotebookCurriculumTests(unittest.TestCase):
                 self.assertIn("tavily_search", source)
                 self.assertIn("langsmith_tracing_enabled", source)
 
+    def test_notebooks_follow_project_progression(self):
+        for path in sorted(NOTEBOOK_DIR.glob("*.ipynb")):
+            with self.subTest(notebook=path.name):
+                notebook = json.loads(path.read_text(encoding="utf-8"))
+                markdown = "\n".join(
+                    "".join(cell.get("source", []))
+                    for cell in notebook["cells"]
+                    if cell["cell_type"] == "markdown"
+                )
+                self.assertIn("Project", markdown)
+                self.assertIn("handoff", markdown.lower())
+
 
 if __name__ == "__main__":
     unittest.main()
