@@ -4,7 +4,7 @@ These notebooks are independently authored lessons that pair explanations with e
 
 Each lesson is a complete project, not a collection of unrelated snippets. The sequence carries the operations-assistant example forward: ingest its source, preserve structure and provenance, choose chunking and embeddings, retrieve with a portable vector/hybrid boundary, ground a Groq-ready answer, evaluate it, add bounded agent and vision stages, and finish with production controls and a capstone.
 
-Open the notebooks in sequence for a full learning path. Run the cells from top to bottom; each notebook is otherwise self-contained. `12_capstone.ipynb` expects the companion `rag-datasets` repository to be cloned beside this one.
+Open the notebooks in sequence for a full learning path. Run cells top-to-bottom; each one builds, tests, and evaluates its project. All lessons read the companion `rag-datasets` repository cloned beside this repository.
 
 Each lesson contains multiple explanation, implementation, and exercise cells. To rebuild the notebooks from their checked-in authoring source, run `python3 tools/build_notebooks.py` from the repository root.
 
@@ -35,8 +35,9 @@ python3 -m pip install -r requirements-notebooks.txt
 
 Copy `.env.example` to `.env` and configure only the providers you intend to exercise:
 
-- `GROQ_API_KEY` for hosted generation and synthetic vision calls.
+- `GROQ_API_KEY` for hosted text generation and vision calls when an approved image URL is supplied.
 - `TAVILY_API_KEY` for live, authorized web search in agentic examples.
 - `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true` for evaluation and agent traces.
+- `RUN_HOSTED_CALLS=true` to explicitly enable billable Groq/Tavily calls; the default is `false`.
 
-Every hosted call is guarded by an API-key check. The local lessons remain runnable without credentials and use only fictional evidence.
+Every hosted call is opt-in. Local project workflows run without credentials and use fictional evidence. The multimodal fixture contains descriptions and OCR, not image files; supply only an approved public synthetic image URL to exercise vision generation.
