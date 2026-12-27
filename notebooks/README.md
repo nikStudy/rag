@@ -4,6 +4,8 @@ These notebooks are independently authored lessons that pair explanations with e
 
 Open the notebooks in sequence for a full learning path. Run the cells from top to bottom; each notebook is otherwise self-contained. `12_capstone.ipynb` expects the companion `rag-datasets` repository to be cloned beside this one.
 
+Each lesson contains multiple explanation, implementation, and exercise cells. To rebuild the notebooks from their checked-in authoring source, run `python3 tools/build_notebooks.py` from the repository root.
+
 | Notebook | Concepts |
 | --- | --- |
 | [01 — RAG foundations](01_rag_foundations.ipynb) | End-to-end architecture, retrieval boundaries, evidence and abstention |

@@ -1,0 +1,24 @@
+import json
+import unittest
+from pathlib import Path
+
+
+NOTEBOOK_DIR = Path(__file__).resolve().parents[1] / "notebooks"
+
+
+class NotebookCurriculumTests(unittest.TestCase):
+    def test_each_lesson_has_multiple_executable_cells(self):
+        notebooks = sorted(NOTEBOOK_DIR.glob("*.ipynb"))
+
+        self.assertEqual(len(notebooks), 12)
+        for path in notebooks:
+            with self.subTest(notebook=path.name):
+                notebook = json.loads(path.read_text(encoding="utf-8"))
+                code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
+                self.assertGreaterEqual(len(code_cells), 8)
+                for cell in code_cells:
+                    compile("".join(cell["source"]), f"{path.name}:cell", "exec")
+
+
+if __name__ == "__main__":
+    unittest.main()
