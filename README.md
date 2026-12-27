@@ -45,6 +45,10 @@ Run its focused tests with:
 python3 -m unittest discover -s tests -v
 ```
 
+## Optional provider-backed lessons
+
+The notebooks include guarded Groq generation and vision adapters, Tavily search, and LangSmith tracing. Copy `.env.example` to `.env`, install `requirements-notebooks.txt`, and provide only the API keys you use. Synthetic prompts and datasets contain no real personal or confidential information.
+
 ## Repository map
 
 - `modules/` contains the course material and exercises.

@@ -1,0 +1,4 @@
+groq>=0.13
+tavily-python>=0.5
+langsmith>=0.2
+python-dotenv>=1.0

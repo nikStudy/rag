@@ -19,6 +19,20 @@ class NotebookCurriculumTests(unittest.TestCase):
                 for cell in code_cells:
                     compile("".join(cell["source"]), f"{path.name}:cell", "exec")
 
+    def test_provider_adapters_are_represented_in_each_lesson(self):
+        notebooks = sorted(NOTEBOOK_DIR.glob("*.ipynb"))
+        for path in notebooks:
+            with self.subTest(notebook=path.name):
+                notebook = json.loads(path.read_text(encoding="utf-8"))
+                source = "\n".join(
+                    "".join(cell.get("source", []))
+                    for cell in notebook["cells"]
+                    if cell["cell_type"] == "code"
+                )
+                self.assertIn("groq_chat", source)
+                self.assertIn("tavily_search", source)
+                self.assertIn("langsmith_tracing_enabled", source)
+
 
 if __name__ == "__main__":
     unittest.main()

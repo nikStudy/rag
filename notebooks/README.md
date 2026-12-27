@@ -22,3 +22,19 @@ Each lesson contains multiple explanation, implementation, and exercise cells. T
 | [12 — Capstone](12_capstone.ipynb) | End-to-end retrieval over the synthetic companion corpus |
 
 The Weaviate notebook explains portable integration patterns and a provider adapter boundary. Connecting to a live service is optional and requires installing a compatible client and configuring that service separately.
+
+## Optional hosted providers
+
+The lessons include guarded Groq, Tavily, and LangSmith adapters in `examples/provider_integrations.py`. Install the optional notebook dependencies with:
+
+```bash
+python3 -m pip install -r requirements-notebooks.txt
+```
+
+Copy `.env.example` to `.env` and configure only the providers you intend to exercise:
+
+- `GROQ_API_KEY` for hosted generation and synthetic vision calls.
+- `TAVILY_API_KEY` for live, authorized web search in agentic examples.
+- `LANGSMITH_API_KEY` and `LANGSMITH_TRACING=true` for evaluation and agent traces.
+
+Every hosted call is guarded by an API-key check. The local lessons remain runnable without credentials and use only fictional evidence.

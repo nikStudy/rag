@@ -25,6 +25,108 @@ def py(source: str) -> dict:
     }
 
 
+def provider_extension_cells(filename: str) -> list[dict]:
+    """Append portable provider adapters to every course lesson."""
+    cells = [
+        md("## Provider integration: Groq, Tavily, and LangSmith\n\nThis final set of examples optionally connects the lesson to hosted services. The cells are designed to be reproducible, but API calls are never required to complete the local exercises. Set `GROQ_API_KEY`, `TAVILY_API_KEY`, and `LANGSMITH_API_KEY` in your environment only when you want to run provider-backed checks. Use synthetic prompts and synthetic evidence; do not send private or personally identifiable data."),
+        py('''import os
+from examples.provider_integrations import (
+    groq_chat,
+    groq_vision_chat,
+    tavily_search,
+    langsmith_tracing_enabled,
+    traceable,
+)
+
+provider_status = {
+    "groq": bool(os.getenv("GROQ_API_KEY")),
+    "tavily": bool(os.getenv("TAVILY_API_KEY")),
+    "langsmith": langsmith_tracing_enabled(),
+}
+provider_status'''),
+        py('''def guarded_groq_answer(question):
+    if not provider_status["groq"]:
+        return "Groq is not configured; the local retriever and context checks are sufficient for this lesson."
+    return groq_chat([
+        {"role": "system", "content": "Answer only from the supplied synthetic evidence. Cite passage IDs and abstain when evidence is missing."},
+        {"role": "user", "content": question},
+    ])
+
+guarded_groq_answer("Summarize the service interruption handling rule.")'''),
+        py('''def guarded_tavily_search(query):
+    if not provider_status["tavily"]:
+        return {"configured": False, "results": []}
+    return tavily_search(query, max_results=2)
+
+guarded_tavily_search("synthetic RAG retrieval operations")'''),
+        py('''@traceable("workshop-lesson")
+def traced_lesson_check(question):
+    return {
+        "question": question,
+        "groq_configured": provider_status["groq"],
+        "tavily_configured": provider_status["tavily"],
+    }
+
+traced_lesson_check("Which evidence ID supports this synthetic answer?")'''),
+    ]
+
+    if filename == "09_agentic_rag.ipynb":
+        cells.extend([
+            md("### Agentic provider loop\n\nThis bounded pattern combines a read-only synthetic search tool, a Tavily adapter for live authorized searches, and a Groq model for the next action. Keep tool names allowlisted, cap result count and steps, and require confirmation before any write operation."),
+            py('''AGENT_TOOLS = {"synthetic_search", "tavily_search"}
+MAX_AGENT_STEPS = 3
+
+def agent_step(question, steps=0):
+    if steps >= MAX_AGENT_STEPS:
+        return {"status": "stopped", "reason": "step budget exhausted", "steps": steps}
+    if not provider_status["tavily"]:
+        return {"status": "local_fallback", "tool": "synthetic_search", "steps": steps + 1}
+    return {
+        "status": "tool_ready",
+        "tool": "tavily_search",
+        "result": guarded_tavily_search(question),
+        "steps": steps + 1,
+    }
+
+agent_step("Find publicly documented RAG retrieval failure modes.")'''),
+        ])
+    elif filename == "10_vision_multimodal_rag.ipynb":
+        cells.extend([
+            md("### Vision model adapter\n\nGroq can receive a synthetic public image URL for a multimodal exercise. Do not place customer documents or PII in an image. Keep OCR, captions, image IDs, and model outputs linked to a provenance record."),
+            py('''def guarded_vision_check(image_url):
+    if not provider_status["groq"]:
+        return "Groq is not configured; validate the synthetic asset manifest locally instead."
+    return groq_vision_chat(
+        "Describe only the visible operational diagram. State that details are uncertain if the image does not support them.",
+        image_url,
+    )
+
+guarded_vision_check("https://example.com/synthetic-diagram.png")'''),
+        ])
+    elif filename == "07_rag_evaluation.ipynb":
+        cells.extend([
+            md("### LangSmith evaluation trace\n\nLangSmith can record the question, evidence, model answer, and result metadata for review. The trace should contain synthetic identifiers rather than source documents or sensitive text."),
+            py('''@traceable("rag-evaluation-case")
+def traced_evaluation_case(question, expected_ids, retrieved_ids, answer_supported):
+    return {
+        "question": question,
+        "expected_ids": expected_ids,
+        "retrieved_ids": retrieved_ids,
+        "answer_supported": answer_supported,
+        "tracing_enabled": provider_status["langsmith"],
+    }
+
+traced_evaluation_case(
+    "How long should a service interruption be recorded?",
+    ["service-interruption-recording::p0001"],
+    ["service-interruption-recording::p0001"],
+    True,
+)'''),
+        ])
+
+    return cells
+
+
 def write_notebook(filename: str, title: str, cells: list[dict]) -> None:
     document = {
         "cells": [md(f"# {title}\n\nRun the code cells in order. These exercises use fictional data and Python's standard library.") , *cells],
@@ -1250,6 +1352,7 @@ experiment'''),
             if closing_source.startswith("## Exercise"):
                 closing_exercise = document["cells"].pop()
         document["cells"].extend(additions)
+        document["cells"].extend(provider_extension_cells(filename))
         if closing_exercise is not None:
             document["cells"].append(closing_exercise)
         path.write_text(json.dumps(document, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
