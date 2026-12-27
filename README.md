@@ -21,6 +21,12 @@ The examples are provider-neutral and use fictional content. The minimal runnabl
 | [11](modules/11-production-operations.md) | Production operations | Monitor quality, protect data, and manage index updates |
 | [12](modules/12-capstone.md) | Capstone | Assemble and defend an end-to-end design |
 
+## Interactive notebooks
+
+The [`notebooks/`](notebooks/README.md) directory contains runnable, original Jupyter lessons aligned to the learning path. They cover the same broad RAG subject areas—Markdown ingestion, embeddings, vectors, prompting, evaluation, agentic and vision RAG, and Weaviate patterns—without copying another repository's text or implementation. The lessons use synthetic examples and standard-library Python; external model and database connections are optional extension exercises.
+
+Open a notebook from this repository in Jupyter Lab or Notebook. The capstone also reads the companion `rag-datasets` repository when it is cloned beside this repository.
+
 ## Run the local baseline
 
 Clone the companion data repository beside this repository, then run:
@@ -42,6 +48,7 @@ python3 -m unittest discover -s tests -v
 ## Repository map
 
 - `modules/` contains the course material and exercises.
+- `notebooks/` contains interactive, runnable lessons for the course concepts.
 - `examples/` contains small, runnable reference implementations.
 - `tests/` verifies the baseline's data and retrieval behavior.
 - The companion `rag-datasets` repository holds synthetic corpora, schemas, and evaluation fixtures separately from application code.
